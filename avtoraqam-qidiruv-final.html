@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avtoraqam Qidirish va Saqlash Tizimi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        .uz-plate {
+            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+            border: 4px solid #0f172a;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255,255,255,1);
+            display: inline-flex;
+            align-items: center;
+            overflow: hidden;
+            user-select: none;
+        }
+        .uz-plate-region {
+            border-right: 3px solid #0f172a;
+            padding: 8px 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 800;
+            font-size: 2rem;
+            color: #0f172a;
+            background: #e2e8f0;
+            line-height: 1;
+        }
+        .uz-plate-main {
+            padding: 8px 18px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 800;
+            font-size: 2rem;
+            color: #0f172a;
+            letter-spacing: 2px;
+            line-height: 1;
+        }
+        .uz-plate-flag {
+            padding: 5px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            border-left: 2px solid #cbd5e1;
+            background: #ffffff;
+        }
+        .flag-icon {
+            width: 24px;
+            height: 15px;
+            border-radius: 2px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 0.5px solid #94a3b8;
+        }
+        .flag-blue { height: 30%; background: #0099B5; }
+        .flag-red1 { height: 5%; background: #CE1126; }
+        .flag-white { height: 30%; background: #FFFFFF; }
+        .flag-red2 { height: 5%; background: #CE1126; }
+        .flag-green { height: 30%; background: #1EB53A; }
+        .uz-text { font-size: 0.65rem; font-weight: 800; color: #0099B5; letter-spacing: 0.5px; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white py-4 px-6 shadow-md border-b-4 border-blue-600 sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-black text-white text-sm">UZ</div>
+                <h1 class="text-xl font-extrabold tracking-tight">AVTO<span class="text-blue-400">RAQAM</span> QIDIRUV</h1>
+            </div>
+            
+            <!-- Saqlanganlar (Korzinka) tugmasi -->
+            <button onclick="openFavoritesModal()" class="relative flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-xl text-sm font-semibold border border-slate-700 transition">
+                <svg class="w-5 h-5 text-rose-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <span>Saqlanganlar</span>
+                <span id="favCountBadge" class="bg-rose-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 py-10 w-full flex-grow">
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-extrabold text-slate-900 mb-2">Avtomobil raqamini qidiring</h2>
+            <p class="text-slate-500 text-sm">Shaxs turini tanlang va raqamni kiriting. Natija rasmiy davlat raqami ko'rinishida chiqadi.</p>
+        </div>
+
+        <!-- Search Box Card (Siz so'ragan oxirgi rasm dizayni asosida) -->
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-6 md:p-8">
+            
+            <!-- Jismoniy / Yuridik shaxs tanlash (Rasmdagi kabi aniq dizayn) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                <button type="button" id="btnIndiv" onclick="setPersonType('individual')" class="py-3 px-5 rounded-xl font-semibold text-sm border-2 transition flex items-center justify-center gap-2 bg-white border-blue-600 text-blue-600 shadow-sm">
+                    <span>👤 Jismoniy shaxs (Masalan: Z 777 ZZ)</span>
+                </button>
+                <button type="button" id="btnLegal" onclick="setPersonType('legal')" class="py-3 px-5 rounded-xl font-semibold text-sm border-2 transition flex items-center justify-center gap-2 bg-white border-slate-300 text-slate-600 hover:border-slate-400">
+                    <span>🏢 Yuridik shaxs (Masalan: 777 ZZ)</span>
+                </button>
+            </div>
+
+            <!-- Qidiruv maydoni va Qidirish tugmasi -->
+            <div class="flex flex-col md:flex-row gap-3 items-center">
+                <div class="relative w-full">
+                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 text-lg">🔍</span>
+                    <input type="text" id="searchInput" oninput="searchPlate()" placeholder="RAQAMNI KIRITING (MASALAN: 777 YOKI 001)" class="w-full h-14 pl-12 pr-4 rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none text-sm md:text-base font-mono font-bold uppercase tracking-wider text-slate-700 bg-white placeholder:text-slate-400">
+                </div>
+                <button onclick="searchPlate()" class="w-full md:w-auto px-8 h-14 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow transition shrink-0">
+                    Qidirish
+                </button>
+            </div>
+
+            <!-- Tezkor namunalar -->
+            <div class="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                <span class="font-medium text-slate-600">Namunalar:</span>
+                <button onclick="setQuery('777')" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-mono font-bold text-slate-700 transition">777</button>
+                <button onclick="setQuery('001')" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-mono font-bold text-slate-700 transition">001</button>
+                <button onclick="setQuery('555')" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-mono font-bold text-slate-700 transition">555</button>
+                <button onclick="setQuery('707')" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-mono font-bold text-slate-700 transition">707</button>
+            </div>
+        </div>
+
+        <!-- Search Result Container -->
+        <div id="resultContainer" class="mt-8 hidden">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-6 md:p-8 relative">
+                
+                <!-- Like / Korzinkaga qo'shish tugmasi -->
+                <button id="likeBtn" onclick="toggleSaveCurrentPlate()" class="absolute top-6 right-6 p-3 rounded-xl border border-slate-200 hover:bg-rose-50 text-slate-400 hover:text-rose-500 transition shadow-sm flex items-center gap-2 text-xs font-bold">
+                    <svg id="likeIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                    <span id="likeText">Saqlash</span>
+                </button>
+
+                <div class="flex items-center mb-6 pb-3 border-b border-slate-100 pr-24">
+                    <span id="resPersonBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Jismoniy shaxs formati</span>
+                </div>
+                
+                <div class="grid md:grid-cols-12 gap-8 items-center">
+                    <!-- Rasmiy Avtoraqam ko'rinishi -->
+                    <div class="md:col-span-6 flex justify-center bg-slate-50 py-8 px-4 rounded-2xl border border-slate-200 shadow-inner">
+                        <div id="visualPlate" class="uz-plate">
+                            <div class="uz-plate-region" id="resRegion">01</div>
+                            <div class="uz-plate-main" id="resMain">Z 777 ZZ</div>
+                            <div class="uz-plate-flag">
+                                <div class="flag-icon">
+                                    <div class="flag-blue"></div><div class="flag-red1"></div><div class="flag-white"></div><div class="flag-red2"></div><div class="flag-green"></div>
+                                </div>
+                                <span class="uz-text">UZ</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tafsilotlar: Narxi va Qandayligi -->
+                    <div class="md:col-span-6 space-y-4">
+                        <div>
+                            <span id="resTierBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 mb-2">👑 VIP Oltin Raqam</span>
+                            <h4 id="resTitle" class="text-xl font-extrabold text-slate-900">Toshkent shahri (01)</h4>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-500">Raqam darajasi (Qandayligi):</span>
+                                <span class="font-bold text-slate-800 text-right" id="resQualityDesc">O'ta yuqori talabga ega VIP raqam</span>
+                            </div>
+                            <div class="flex justify-between text-sm pt-2 border-t border-slate-200 items-center">
+                                <span class="text-slate-500">Auksion narxi:</span>
+                                <span class="font-extrabold text-xl text-blue-600" id="resPrice">185 000 000 so'm</span>
+                            </div>
+                        </div>
+
+                        <button onclick="alert('Raqam muvaffaqiyatli band qilindi!')" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow transition text-sm">
+                            Auksionda ishtirok etish
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="noResult" class="mt-8 hidden text-center py-12 bg-white rounded-2xl border border-slate-200">
+            <div class="text-4xl mb-2">🚗</div>
+            <h4 class="text-lg font-bold text-slate-900">Raqam topilmadi</h4>
+            <p class="text-sm text-slate-500 mt-1">Iltimos, amal qiluvchi kombinatsiya kiriting (masalan: 777, 001, 555).</p>
+        </div>
+    </main>
+
+    <!-- SAVED PLATES MODAL (Saqlanganlar) -->
+    <div id="favoritesModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-200 mb-4">
+                <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                    <span>❤️ Saqlangan raqamlar (Korzinka)</span>
+                </h3>
+                <button onclick="closeFavoritesModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+            </div>
+            
+            <div id="favoritesList" class="space-y-3 max-h-80 overflow-y-auto pr-1">
+                <!-- Saqlangan raqamlar shu yerga tushadi -->
+            </div>
+
+            <div class="mt-5 pt-3 border-t border-slate-200 text-center">
+                <button onclick="closeFavoritesModal()" class="px-6 py-2.5 bg-slate-900 text-white rounded-xl text-sm font-semibold hover:bg-slate-800 transition">
+                    Yopish
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+        <div class="bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3 text-sm font-medium">
+            <span id="toastIcon" class="text-lg">✅</span>
+            <span id="toastMessage">Amal bajarildi!</span>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+        Avtomobil raqamlarini qidirish va baholash tizimi © 2026
+    </footer>
+
+    <script>
+        let currentPersonType = 'individual';
+        let savedPlates = [];
+        let activePlateData = null;
+
+        function setPersonType(type) {
+            currentPersonType = type;
+            const btnIndiv = document.getElementById('btnIndiv');
+            const btnLegal = document.getElementById('btnLegal');
+
+            if (type === 'individual') {
+                btnIndiv.className = "py-3 px-5 rounded-xl font-semibold text-sm border-2 transition flex items-center justify-center gap-2 bg-white border-blue-600 text-blue-600 shadow-sm";
+                btnLegal.className = "py-3 px-5 rounded-xl font-semibold text-sm border-2 transition flex items-center justify-center gap-2 bg-white border-slate-300 text-slate-600 hover:border-slate-400";
+            } else {
+                btnLegal.className = "py-3 px-5 rounded-xl font-semibold text-sm border-2 transition flex items-center justify-center gap-2 bg-white border-blue-600 text-blue-600 shadow-sm";
+                btnIndiv.className = "py-3 px-5 rounded-xl font-semibold text-sm border-2 transition flex items-center justify-center gap-2 bg-white border-slate-300 text-slate-600 hover:border-slate-400";
+            }
+            searchPlate();
+        }
+
+        const database = [
+            { query: "777", region: "01", indText: "Z 777 ZZ", legalText: "777 ZZ", tier: "VIP Oltin", badge: "bg-amber-100 text-amber-800", desc: "Uchta bir xil raqam va harf kombinatsiyasi. Eng yuqori talab.", price: 185000000 },
+            { query: "001", region: "01", indText: "A 001 AA", legalText: "001 AA", tier: "VIP Oltin", badge: "bg-amber-100 text-amber-800", desc: "Noyob boshlang'ich raqam va bir xil harflar.", price: 160000000 },
+            { query: "555", region: "30", indText: "S 555 SS", legalText: "555 SS", tier: "Oltin", badge: "bg-yellow-100 text-yellow-800", desc: "Viloyat markazi uchun yuqori darajadagi oltin toifa.", price: 45000000 },
+            { query: "707", region: "10", indText: "B 707 BB", legalText: "707 BB", tier: "Kumush (Ko'zgu)", badge: "bg-slate-200 text-slate-800", desc: "Ko'zgu shaklidagi chiroyli kumush toifali raqam.", price: 18000000 },
+            { query: "100", region: "40", indText: "F 100 FF", legalText: "100 FF", tier: "Oltin", badge: "bg-yellow-100 text-yellow-800", desc: "To'g'ri raqamli oltin toifadagi kombi.", price: 32000000 }
+        ];
+
+        function setQuery(val) {
+            document.getElementById('searchInput').value = val;
+            searchPlate();
+        }
+
+        function formatMoney(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+        }
+
+        function searchPlate() {
+            let inputVal = document.getElementById('searchInput').value.trim().toUpperCase();
+            inputVal = inputVal.replace(/[^0-9A-Z]/g, '');
+
+            const resultContainer = document.getElementById('resultContainer');
+            const noResult = document.getElementById('noResult');
+
+            if (!inputVal) {
+                resultContainer.classList.add('hidden');
+                noResult.classList.add('hidden');
+                activePlateData = null;
+                return;
+            }
+
+            let found = database.find(item => item.query.includes(inputVal) || item.indText.replace(/\s/g, '').includes(inputVal));
+
+            resultContainer.classList.remove('hidden');
+            noResult.classList.add('hidden');
+
+            let reg = "01";
+            let mainText = "";
+            let tierName = "Maxsus toifa";
+            let tierBadgeClass = "bg-blue-100 text-blue-800";
+            let descText = "Siz kiritgan kombinatsiyadagi avtomobil raqami.";
+            let priceVal = 25000000;
+
+            if (found) {
+                reg = found.region;
+                mainText = currentPersonType === 'individual' ? found.indText : found.legalText;
+                tierName = found.tier;
+                tierBadgeClass = found.badge;
+                descText = found.desc;
+                priceVal = found.price;
+            } else {
+                mainText = currentPersonType === 'individual' ? `A ${inputVal.slice(0,3)} AA` : `${inputVal.slice(0,3)} AA`;
+                tierName = inputVal.includes('7') || inputVal.includes('0') ? "Oltin toifa" : "Standard toifa";
+                tierBadgeClass = inputVal.includes('7') ? "bg-yellow-100 text-yellow-800" : "bg-emerald-100 text-emerald-800";
+                descText = "Kiritilgan belgilarga mos keluvchi onlayn auksion loti.";
+                priceVal = inputVal.length >= 3 ? 35000000 : 5000000;
+            }
+
+            activePlateData = {
+                id: reg + "-" + mainText,
+                region: reg,
+                fullPlate: `${reg} | ${mainText}`,
+                tier: tierName,
+                price: priceVal,
+                person: currentPersonType === 'individual' ? 'Jismoniy shaxs' : 'Yuridik shaxs'
+            };
+
+            document.getElementById('resRegion').textContent = reg;
+            document.getElementById('resMain').textContent = mainText;
+            document.getElementById('resPersonBadge').textContent = currentPersonType === 'individual' ? 'Jismoniy shaxs formati' : 'Yuridik shaxs formati';
+
+            const badge = document.getElementById('resTierBadge');
+            badge.textContent = "👑 " + tierName;
+            badge.className = `inline-block px-3 py-1 rounded-full text-xs font-bold mb-2 ${tierBadgeClass}`;
+
+            document.getElementById('resTitle').textContent = reg === "01" ? "Toshkent shahri (" + reg + ")" : "Hudud kodi: " + reg;
+            document.getElementById('resQualityDesc').textContent = descText;
+            document.getElementById('resPrice').textContent = formatMoney(priceVal);
+
+            updateLikeButtonState();
+        }
+
+        function toggleSaveCurrentPlate() {
+            if (!activePlateData) return;
+            const index = savedPlates.findIndex(p => p.id === activePlateData.id);
+            if (index > -1) {
+                savedPlates.splice(index, 1);
+                showToast("Raqam saqlanganlardan olib tashlandi", "💔");
+            } else {
+                savedPlates.push(activePlateData);
+                showToast("Raqam saqlanganlarga (korzinkaga) qo'shildi!", "❤️");
+            }
+            updateLikeButtonState();
+            document.getElementById('favCountBadge').textContent = savedPlates.length;
+        }
+
+        function updateLikeButtonState() {
+            if (!activePlateData) return;
+            const isSaved = savedPlates.some(p => p.id === activePlateData.id);
+            const icon = document.getElementById('likeIcon');
+            const text = document.getElementById('likeText');
+            const btn = document.getElementById('likeBtn');
+
+            if (isSaved) {
+                icon.setAttribute('fill', 'currentColor');
+                btn.className = "absolute top-6 right-6 p-3 rounded-xl border border-rose-300 bg-rose-50 text-rose-600 transition shadow-sm flex items-center gap-2 text-xs font-bold";
+                text.textContent = "Saqlangan";
+            } else {
+                icon.setAttribute('fill', 'none');
+                btn.className = "absolute top-6 right-6 p-3 rounded-xl border border-slate-200 hover:bg-rose-50 text-slate-400 hover:text-rose-500 transition shadow-sm flex items-center gap-2 text-xs font-bold";
+                text.textContent = "Saqlash";
+            }
+        }
+
+        function openFavoritesModal() {
+            const listEl = document.getElementById('favoritesList');
+            document.getElementById('favCountBadge').textContent = savedPlates.length;
+
+            if (savedPlates.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">Hozircha saqlangan raqamlar yo'q. Qidiruvda ❤️ tugmasini bosing.</div>`;
+            } else {
+                listEl.innerHTML = savedPlates.map(item => `
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+                        <div>
+                            <div class="font-mono font-bold text-slate-900 text-lg">${item.fullPlate}</div>
+                            <div class="text-xs text-slate-500 mt-0.5">${item.tier} • ${item.person}</div>
+                        </div>
+                        <div class="text-right flex items-center gap-3">
+                            <div>
+                                <div class="font-bold text-sm text-blue-600">${formatMoney(item.price)}</div>
+                            </div>
+                            <button onclick="removeFavorite('${item.id}')" class="text-slate-400 hover:text-rose-600 p-1 font-bold text-sm" title="O'chirish">✕</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('favoritesModal').classList.remove('hidden');
+        }
+
+        function closeFavoritesModal() {
+            document.getElementById('favoritesModal').classList.add('hidden');
+        }
+
+        function removeFavorite(id) {
+            savedPlates = savedPlates.filter(p => p.id !== id);
+            document.getElementById('favCountBadge').textContent = savedPlates.length;
+            openFavoritesModal();
+            updateLikeButtonState();
+            showToast("Raqam o'chirildi", "🗑️");
+        }
+
+        function showToast(msg, icon = "✅") {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            document.getElementById('toastIcon').textContent = icon;
+            toast.classList.remove('hidden', 'translate-y-4', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 3200);
+        }
+    </script>
+</body>
+</html>
